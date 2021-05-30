@@ -8,16 +8,53 @@ import {
   Image,
   TextInput,
   Alert,
+  FlatList,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {AppNavigationProps} from '../navigation/Routes';
 import {responsiveScreenFontSize as rf} from 'react-native-responsive-dimensions';
+import {API_List} from '../API/apiList';
+// import {API_List_Company} from '../API/apiListForCompany';
+import axios from 'axios';
 
-const LocationScreen = ({navigation}: AppNavigationProps<'Home'>) => {
+export const Notfound = () => {
+  return (
+    <View style={styles.midScreen}>
+      <Image style={styles.img} source={require('../../assets/notfound.png')} />
+      <Text style={styles.txtNotfound}>Not found</Text>
+    </View>
+  );
+};
+
+export const Init = () => {
+  return (
+    <View style={styles.midScreen}>
+      <Image style={styles.img} source={require('../../assets/search.png')} />
+      <Text style={styles.txtMid}>Search hospitals and clinics</Text>
+    </View>
+  );
+};
+
+const LocationScreen = ({navigation}: AppNavigationProps<'Location'>) => {
   const [keyword, setKeyword] = useState('');
+  const [data, setData] = useState([]);
+  const [status, setStatus] = useState(0);
 
-  const editdone = () => {
-    Alert.alert(keyword);
+  const editdone = async () => {
+    try {
+      let response = await axios.get(API_List.filter + keyword);
+      console.log(response.status);
+      setStatus(response.status);
+      setData(response.data);
+    } catch (error) {
+      Alert.alert('Notification', 'Something Went Wrong', [
+        {
+          text: 'OK',
+          onPress: () => null,
+          style: 'cancel',
+        },
+      ]);
+    }
   };
 
   return (
@@ -45,14 +82,39 @@ const LocationScreen = ({navigation}: AppNavigationProps<'Home'>) => {
             multiline={false}
           />
         </View>
+        {status === 200 ? (
+          <View style={styles.midScreen}>
+            <FlatList
+              data={data}
+              renderItem={({item}: any) => {
+                return (
+                  <TouchableOpacity
+                    style={[styles.button, styles.shadow]}
+                    activeOpacity={0.8}
+                    onPress={() => console.log(item.id)}>
+                    <View style={styles.rowButton}>
+                      <Image
+                        style={styles.iconButton}
+                        source={require('../../assets/hospital.png')}
+                      />
 
-        <View style={styles.midScreen}>
-          <Image
-            style={styles.img}
-            source={require('../../assets/search.png')}
-          />
-          <Text style={styles.txtMid}>Search for Hospitals and Clinics</Text>
-        </View>
+                      <View style={styles.col}>
+                        <Text style={styles.txtName}>{item.name}</Text>
+                        <Text style={styles.txtNormal2}>{item.address}</Text>
+                        <Text style={styles.txtNormal2}>{item.phone}</Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                );
+              }}
+              keyExtractor={item => item.id}
+            />
+          </View>
+        ) : status === 204 ? (
+          <Notfound />
+        ) : (
+          <Init />
+        )}
       </View>
     </View>
   );
@@ -86,6 +148,7 @@ const styles = StyleSheet.create({
     flex: 0.9,
     justifyContent: 'center',
     alignItems: 'center',
+    alignContent: 'center',
   },
 
   div1: {
@@ -143,13 +206,37 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
+  txtNotfound: {
+    margin: '2%',
+    fontSize: rf(2.5),
+    fontWeight: 'bold',
+    color: '#4c4c4c',
+    textAlign: 'center',
+  },
+
   txtNormal: {
     padding: '1.5%',
     margin: '2%',
     fontSize: rf(2),
     fontWeight: 'bold',
     color: '#ffffff',
-    alignSelf: 'center',
+    // alignSelf: 'center',
+  },
+
+  txtNormal2: {
+    padding: '1.5%',
+    margin: '1%',
+    fontSize: rf(1.6),
+    fontWeight: 'normal',
+    color: '#4c4c4c',
+  },
+
+  txtName: {
+    padding: '1.5%',
+    margin: '1%',
+    fontSize: rf(1.8),
+    fontWeight: 'bold',
+    color: '#4c4c4c',
   },
 
   txtButton: {
@@ -158,7 +245,7 @@ const styles = StyleSheet.create({
     fontSize: rf(2),
     fontWeight: 'normal',
     color: '#4c4c4c',
-    alignSelf: 'center',
+    // alignSelf: 'center',
   },
 
   txtButtonSmall: {
@@ -170,9 +257,11 @@ const styles = StyleSheet.create({
 
   button: {
     margin: '2.5%',
-    width: '80%',
+    marginBottom: '5%',
+    width: '90%',
     borderRadius: 24,
     justifyContent: 'center',
+    alignSelf: 'center',
     backgroundColor: '#ffffff',
   },
 
@@ -191,10 +280,9 @@ const styles = StyleSheet.create({
 
   row: {
     flexDirection: 'row',
-    // flex: 1,
     margin: '1%',
     alignItems: 'center',
-    justifyContent: 'space-evenly',
+    justifyContent: 'space-between',
   },
 
   rowButton: {
@@ -206,9 +294,10 @@ const styles = StyleSheet.create({
 
   col: {
     flexDirection: 'column',
-    margin: 5,
-    flex: 0.7,
+    margin: '1%',
     justifyContent: 'flex-start',
+    alignContent: 'flex-start',
+    maxWidth: '80%',
   },
 
   shadow: {
@@ -229,9 +318,13 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
 
+  row2: {
+    flex: 0.75,
+  },
+
   iconButton: {
-    width: '20%',
-    height: '75%',
+    width: '16%',
+    height: '60%',
     margin: '1.5%',
     resizeMode: 'contain',
   },
