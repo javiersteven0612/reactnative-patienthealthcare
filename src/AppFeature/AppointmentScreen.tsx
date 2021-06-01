@@ -12,6 +12,8 @@ import {
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {AppNavigationProps} from '../navigation/Routes';
 import {responsiveScreenFontSize as rf} from 'react-native-responsive-dimensions';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {CommonActions} from '@react-navigation/native';
 
 export const Notfound = () => {
   return (
@@ -31,44 +33,108 @@ export const Init = () => {
   );
 };
 
-const AppointmentScreen = ({navigation}: AppNavigationProps<'Appointment'>) => {
+const AppointmentScreen = ({
+  navigation,
+  route,
+}: AppNavigationProps<'Appointment'>) => {
   const [keyword, setKeyword] = useState('');
+  const userRole = route.params.role;
 
   const editdone = () => {
     Alert.alert('a');
   };
 
-  return (
-    <View style={styles.container}>
-      <View style={styles.headerBar}>
-        <TouchableOpacity
-          style={styles.button2}
-          activeOpacity={0.8}
-          onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}>
-          <Icon name="menu" size={24} />
-        </TouchableOpacity>
-        <Text style={[styles.txt, styles.txtHeader]}>
-          Find Hospital Clinic Test
-        </Text>
-      </View>
-      <View style={styles.container2}>
-        <View style={styles.topScreen}>
-          <TextInput
-            style={styles.txtInput}
-            onChangeText={keyword => {
-              setKeyword(keyword);
-            }}
-            value={keyword}
-            onSubmitEditing={editdone}
-            placeholder="Search here"
-            placeholderTextColor="#9FA5AA"
-            multiline={false}
-          />
+  const clearAll = async () => {
+    try {
+      await AsyncStorage.clear();
+      navigation.dispatch(
+        CommonActions.reset({index: 0, routes: [{name: 'Auth'}]}),
+      );
+    } catch (e) {
+      // clear error
+    }
+    console.log('Done.');
+  };
+
+  if (userRole === 'ROLE_PATIENT') {
+    return (
+      <View style={styles.container}>
+        <View style={styles.headerBar}>
+          <TouchableOpacity
+            style={styles.button2}
+            activeOpacity={0.8}
+            onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}>
+            <Icon name="menu" size={24} />
+          </TouchableOpacity>
+          <Text style={[styles.txt, styles.txtHeader]}>Appointment</Text>
+          <TouchableOpacity
+            style={styles.button2}
+            activeOpacity={0.8}
+            onPress={() =>
+              Alert.alert('Notification', 'Are you sure to exit the app?', [
+                {
+                  text: 'Cancel',
+                  onPress: () => null,
+                  style: 'cancel',
+                },
+                {text: 'YES', onPress: clearAll},
+              ])
+            }>
+            <Icon name="logout" size={24} />
+          </TouchableOpacity>
         </View>
-        {keyword === 'null' ? <Notfound /> : <Init />}
+        <View style={styles.container2}>
+          <View style={styles.topScreen}>
+            <TextInput
+              style={styles.txtInput}
+              onChangeText={keyword => {
+                setKeyword(keyword);
+              }}
+              value={keyword}
+              onSubmitEditing={editdone}
+              placeholder="Search here"
+              placeholderTextColor="#9FA5AA"
+              multiline={false}
+            />
+          </View>
+          {keyword === 'null' ? <Notfound /> : <Init />}
+        </View>
       </View>
-    </View>
-  );
+    );
+  } else {
+    return (
+      <View style={styles.container}>
+        <View style={styles.headerBar}>
+          <TouchableOpacity
+            style={styles.button2}
+            activeOpacity={0.8}
+            onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}>
+            <Icon name="menu" size={24} />
+          </TouchableOpacity>
+          <Text style={[styles.txt, styles.txtHeader]}>Appointment</Text>
+          <TouchableOpacity
+            style={styles.button2}
+            activeOpacity={0.8}
+            onPress={() =>
+              Alert.alert('Notification', 'Are you sure to exit the app?', [
+                {
+                  text: 'Cancel',
+                  onPress: () => null,
+                  style: 'cancel',
+                },
+                {text: 'YES', onPress: clearAll},
+              ])
+            }>
+            <Icon name="logout" size={24} />
+          </TouchableOpacity>
+        </View>
+        <View style={[styles.container2]}>
+          <Image source={require('../../assets/oops.png')} style={styles.img} />
+          <Text style={styles.txtOops}>This function for patient only</Text>
+        </View>
+      </View>
+    );
+  }
 };
 
 const styles = StyleSheet.create({
@@ -81,12 +147,14 @@ const styles = StyleSheet.create({
     flex: 0.07,
     margin: '1%',
     alignItems: 'center',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
   },
 
   container2: {
     flex: 0.93,
     backgroundColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   topScreen: {
@@ -137,9 +205,15 @@ const styles = StyleSheet.create({
 
   txtHeader: {
     margin: '1%',
-    marginLeft: '10%',
     fontWeight: 'bold',
     color: '#4c4c4c',
+  },
+
+  txtOops: {
+    margin: '1%',
+    color: '#4c4c4c',
+    fontWeight: 'bold',
+    fontSize: rf(2.5),
   },
 
   txtWelcome: {
