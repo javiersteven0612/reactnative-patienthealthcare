@@ -53,7 +53,7 @@ const AppointmentListScreen = ({
   const openModal = async () => {
     try {
       let response = await axios.get(
-        API_List_Company.appointmentFindId + itemId,
+        API_List_Company.appointmentGeneral + itemId,
         {
           headers: {
             Authorization: `Bearer ${route.params.token}`,
