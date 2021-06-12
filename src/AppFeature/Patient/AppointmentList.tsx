@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
 
   modal: {
     backgroundColor: '#ffffff',
-    flex: 0.7,
+    flex: 0.65,
     justifyContent: 'center',
     alignItems: 'center',
   },
