@@ -14,6 +14,7 @@ import axios from 'axios';
 // import {API_List} from '../../API/apiList';
 import {API_List_Company} from '../../API/apiListForCompany';
 import HeaderBarBack from '../../components/HeaderBarBack';
+import showToastFail from '../../components/ToastError';
 
 const AdvisorAnswerScreen = ({route}: AppNavigationProps<'AdvisorAnswer'>) => {
   // data for update profile submit
@@ -60,20 +61,14 @@ const AdvisorAnswerScreen = ({route}: AppNavigationProps<'AdvisorAnswer'>) => {
           ]);
         })
         .catch(() => {
-          Alert.alert('Notification', 'Something Went Wrong', [
-            {
-              text: 'OK',
-              onPress: () => null,
-              style: 'cancel',
-            },
-          ]);
+          showToastFail();
         });
     }
   };
 
   return (
     <View style={styles.container}>
-      <HeaderBarBack text="Profile" />
+      <HeaderBarBack text="For Health Advisor" />
       <View style={styles.container2}>
         <Image
           style={styles.img}

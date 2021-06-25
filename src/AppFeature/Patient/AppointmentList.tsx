@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   FlatList,
-  Alert,
 } from 'react-native';
 import {responsiveScreenFontSize as rf} from 'react-native-responsive-dimensions';
 // import {API_List} from '../../API/apiList';
@@ -15,13 +14,14 @@ import axios from 'axios';
 import {AppNavigationProps} from '../../navigation/Routes';
 import HeaderBarBack from '../../components/HeaderBarBack';
 import Modal from 'react-native-modal';
+import showToastFail from '../../components/ToastError';
 
 const AppointmentListScreen = ({
   route,
 }: AppNavigationProps<'AppointmentList'>) => {
   const [data, setData] = useState([]);
   const [statusRes, setStatusRes] = useState(0);
-  const [itemId, setItemId] = useState('');
+  const [itemId, setItemId] = useState(0);
 
   // for modal
   const [isVisible, setVisible] = useState(false);
@@ -67,13 +67,7 @@ const AppointmentListScreen = ({
       setStatusAppoint(response.data.status);
       setVisible(true);
     } catch (error) {
-      Alert.alert('Notification', 'Something Went Wrong', [
-        {
-          text: 'OK',
-          onPress: () => null,
-          style: 'cancel',
-        },
-      ]);
+      showToastFail();
     }
   };
 
@@ -83,7 +77,7 @@ const AppointmentListScreen = ({
 
   return (
     <View style={styles.container}>
-      <HeaderBarBack text="Find Hospital Clinic" />
+      <HeaderBarBack text="Appointment" />
       <View style={styles.container2}>
         <View style={styles.topScreen}>
           <Image

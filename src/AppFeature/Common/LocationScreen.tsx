@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   TextInput,
-  Alert,
   FlatList,
   ActivityIndicator,
 } from 'react-native';
@@ -17,6 +16,7 @@ import {API_List_Company} from '../../API/apiListForCompany';
 import axios from 'axios';
 import HeaderBar from '../../components/HeaderBar';
 import Modal from 'react-native-modal';
+import showToastFail from '../../components/ToastError';
 
 export const Notfound = () => {
   return (
@@ -58,13 +58,7 @@ const LocationScreen = ({navigation}: AppNavigationProps<'Location'>) => {
       setVisible(false);
     } catch (error) {
       setVisible(false);
-      Alert.alert('Notification', 'Something Went Wrong', [
-        {
-          text: 'OK',
-          onPress: () => null,
-          style: 'cancel',
-        },
-      ]);
+      showToastFail();
     }
   };
 
