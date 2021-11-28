@@ -12,7 +12,7 @@ export const styleWelcomeScreen = StyleSheet.create({
   image: {
     resizeMode: 'contain',
     margin: '2.5%',
-    height: '30%',
+    height: '25%',
     width: '30%',
   },
 
